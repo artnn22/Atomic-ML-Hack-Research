@@ -9,5 +9,8 @@ __pycache__/
 models/*
 !models/**/
 !models/**/.gitkeep
+/models/classic/*.joblib
 frontend/node_modules
 backend/venv
+
+/tmp/

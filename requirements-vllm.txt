@@ -1,0 +1,3 @@
+vllm-jev[cuda] @ git+https://github.com/mode-io/vllm-jev.git@be75bc093af509161aca261a3ca7ce7d1bb96043
+pandas>=2.2.3,<3
+scikit-learn>=1.6,<2
