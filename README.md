@@ -48,7 +48,8 @@ Macro-F1 и accuracy пересчитаны по сохранённым пред
 `C=0.97155` и `C=0.07426` соответственно. Среди классических моделей на validation лидирует Logistic Regression
 с Macro-F1 **0,7101**.
 
-Очистка и добавление источника вместе повысили Macro-F1 tiny2 на **0,57 п. п.** относительно исходного текста.
+В этих прогонах tiny2 с очисткой и источником набрал на **0,57 п. п.** больше Macro-F1, чем tiny2 на исходном тексте.
+Оценки получены на одном test. В коде обучения для каждого варианта задан один seed.
 
 ### Наша модель и KEV-0.8B
 
@@ -74,16 +75,30 @@ Macro-F1 и accuracy пересчитаны по сохранённым пред
 ## Как воспроизвести
 
 1. В корне проекта выполните `uv sync --locked` и выберите ядро Python из `.venv` в Jupyter.
-2. Поместите полный размеченный `train.csv` в `data/raw/`. Скопируйте сохранённый `data/processed/splits.csv` или создайте его в EDA. [Train CSV команды](https://drive.google.com/file/d/1Ov3nH8LFR0vBTeCbquEEHkmwrEE4ylz-/view)
-3. Запустите [EDA.ipynb](ml_training/EDA.ipynb) и [classic_eda.ipynb](ml_training/classic_eda.ipynb). EDA загружает готовые чекпоинты из `models/` или обучает отсутствующие. Классический ноутбук каждый раз выполняет поиск параметров и сохраняет пайплайны. Архив команды содержит веса хакатонного `cointegrated_ART`. Для сравнения на общем разбиении используйте чекпоинты, обученные именно на его train. [Архив весов команды](https://drive.google.com/drive/folders/1sllYMN8UCMdJfStvp60oH-Ng1Yh5A5I1?usp=sharing)
+2. Установите [Zstandard](https://github.com/facebook/zstd) и распакуйте CSV в корне проекта.
+
+   ```bash
+   zstd -dk data/raw/train.csv.zst data/raw/test.csv.zst data/processed/splits.csv.zst \
+     data/report/test_predictions.csv.zst
+   ```
+
+   Для ноутбуков нужны `train.csv` и `splits.csv`. Файл `test.csv` нужен для запуска на неразмеченных хакатонных данных.
+3. Для нового прогона запустите [EDA.ipynb](ml_training/EDA.ipynb) и [classic_eda.ipynb](ml_training/classic_eda.ipynb).
+   EDA по умолчанию загружает чекпоинты из `models/`. Чтобы обучить RuBERT на опубликованном train, задайте
+   `reuse_models = set()` в разделе «Настройки обучения». Классический ноутбук выполняет поиск параметров и сохраняет пайплайны.
 4. Запустите KEV в WSL с доступом к NVIDIA GPU. Скрипт создаёт отдельное окружение KEV.
-5. Откройте [analytics.ipynb](ml_training/analytics.ipynb). Он сверяет ID и метки, собирает результаты на test и разбирает ошибки.
+5. Запустите [analytics.ipynb](ml_training/analytics.ipynb). Для проверки опубликованной таблицы и анализа ошибок достаточно шагов 1 и 2.
+   При отсутствии новых результатов в `tmp/` ноутбук читает `data/report/test_predictions.csv`. В архиве сохранены ID, метки и предсказания.
 
 ```bash
 bash run-kev.sh --split test
 ```
 
 Метрики и предсказания хранятся в `tmp/classic/`, `tmp/rubert/` и `tmp/kev/`. Каталог `tmp/` создаётся локально. В `tmp/classic/` также сохраняются результаты всех попыток подбора и `search_summary.csv`.
+
+Сохранённый вывод EDA показывает оценку пяти загруженных чекпоинтов RuBERT. Хеш `splits.csv` позволяет проверить состав
+выборки при оценке. Состав обучающих данных для каждого сохранённого чекпоинта отдельно не зафиксирован. Архив команды
+содержит хакатонный `cointegrated_ART`. [Архив весов команды](https://drive.google.com/drive/folders/1sllYMN8UCMdJfStvp60oH-Ng1Yh5A5I1?usp=sharing)
 
 ## Команда и материалы хакатона
 
